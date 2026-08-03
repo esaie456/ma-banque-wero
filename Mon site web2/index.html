@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wero - Instant Digital Wallet</title>
+<style>
+:root {
+--wero-blue: #0055FF;
+--wero-dark: #0B0F19;
+--wero-gray-bg: #F8FAFC;
+--wero-border: #E2E8F0;
+--wero-text-muted: #64748B;
+--wero-yellow: #FFE566;
+--font-main: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+}
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
+body {
+font-family: var(--font-main);
+background-color: #FFFFFF;
+color: var(--wero-dark);
+line-height: 1.5;
+}
+
+/* --- VUES / ÉCRANS PRINCIPAUX --- */
+.app-view {
+display: none;
+flex-direction: column;
+min-height: 100vh;
+padding-bottom: 70px;
+}
+.app-view.active {
+display: flex;
+}
+
+/* --- POPUPS INITIALES --- */
+#cookieOverlay {
+position: fixed;
+top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(0, 0, 0, 0.5);
+display: flex;
+justify-content: center;
+align-items: center;
+z-index: 9999;
+padding: 15px;
+}
+.cookie-modal {
+background: #FFFFFF;
+width: 100%;
+max-width: 480px;
+border-radius: 8px;
+box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+overflow: hidden;
+display: flex;
+flex-direction: column;
+max-height: 90vh;
+}
+.cookie-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 16px 20px;
+border-bottom: 1px solid var(--wero-border);
+}
+.cookie-logo-area {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.cookie-badge-e {
+background-color: #FFDE00;
+color: #000;
+font-weight: bold;
+padding: 4px 8px;
+border-radius: 4px;
+font-size: 14px;
+}
+.cookie-brand {
+font-weight: 700;
+font-size: 15px;
+color: #111;
+}
+.cookie-brand span {
+font-weight: 400;
+font-size: 11px;
+color: var(--wero-text-muted);
+display: block;
+}
+.cookie-tabs {
+display: flex;
+border-bottom: 1px solid var(--wero-border);
+padding: 0 20px;
+gap: 24px;
+background: #FAFAFA;
+}
+.cookie-tab {
+padding: 14px 0;
+font-size: 14px;
+font-weight: 600;
+color: var(--wero-text-muted);
+cursor: pointer;
+border-bottom: 3px solid transparent;
+}
+.cookie-tab.active {
+color: #E53E3E;
+border-bottom-color: #E53E3E;
+}
+.cookie-body {
+padding: 20px;
+overflow-y: auto;
+font-size: 14px;
+color: #334155;
+flex-grow: 1;
+}
+.cookie-pane { display: none; }
+.cookie-pane.active { display: block; }
+.cookie-actions {
+padding: 15px 20px 20px 20px;
+display: flex;
+flex-direction: column;
+gap: 10px;
+border-top: 1px solid var(--wero-border);
+background: #FFFFFF;
+}
+.btn-cookie-black {
+background: #111827;
+color: white;
+border: none;
+padding: 12px;
+border-radius: 6px;
+font-weight: 700;
+font-size: 14px;
+cursor: pointer;
+text-align: center;
+}
+.btn-cookie-white {
+background: white;
+color: #111827;
+border: 2px solid #111827;
+padding: 10px;
+border-radius: 6px;
+font-weight: 700;
+font-size: 14px;
+cursor: pointer;
+text-align: center;
+}
+#regionOverlay {
+position: fixed;
+top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(0, 0, 0, 0.6);
+display: none;
+justify-content: center;
+align-items: center;
+z-index: 9998;
+padding: 15px;
+}
+.region-modal {
+background: #FFFFFF;
+width: 100%;
+max-width: 440px;
+border-radius: 12px;
+padding: 30px;
+text-align: center;
+box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+position: relative;
+}
+.close-btn {
+position: absolute;
+top: 20px;
+right: 20px;
+background: none;
+border: none;
+font-size: 18px;
+cursor: pointer;
+color: var(--wero-text-muted);
+}
+.region-modal h2 {
+font-size: 20px;
+font-weight: 700;
+margin-bottom: 12px;
+color: var(--wero-dark);
+}
+.region-modal p {
+font-size: 14px;
+color: var(--wero-text-muted);
+margin-bottom: 24px;
+line-height: 1.4;
+}
+.region-select {
+width: 100%;
+padding: 14px 16px;
+border: 1px solid var(--wero-border);
+border-radius: 8px;
+font-size: 15px;
+font-weight: 600;
+background: #FFFFFF;
+color: var(--wero-dark);
+margin-bottom: 24px;
+cursor: pointer;
+}
+#securityOverlay {
+position: fixed;
+top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(0, 0, 0, 0.6);
+display: none;
+justify-content: center;
+align-items: center;
+z-index: 9997;
+padding: 15px;
+}
+.security-modal {
+background: #FFFFFF;
+width: 100%;
+max-width: 440px;
+border-radius: 12px;
+padding: 30px;
+text-align: center;
+box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+position: relative;
+}
+.security-icon {
+font-size: 32px;
+margin-bottom: 15px;
+}
+.security-modal h2 {
+font-size: 22px;
+font-weight: 800;
+margin-bottom: 15px;
+color: var(--wero-dark);
+line-height: 1.2;
+}
+.security-modal p {
+font-size: 14px;
+color: var(--wero-text-muted);
+margin-bottom: 20px;
+line-height: 1.5;
+text-align: left;
+}
+.btn-yellow {
+background-color: var(--wero-yellow);
+color: var(--wero-dark);
+border: none;
+width: 100%;
+padding: 14px;
+font-size: 16px;
+font-weight: 700;
+border-radius: 30px;
+cursor: pointer;
+box-shadow: 0 4px 12px rgba(255, 229, 102, 0.4);
+}
+
+/* --- ÉCRAN CODE PIN --- */
+#pinOverlay {
+position: fixed;
+top: 0; left: 0; width: 100%; height: 100%;
+background: #FFFFFF;
+z-index: 20000;
+display: none;
+flex-direction: column;
+overflow-y: auto;
+}
+.pin-container {
+max-width: 420px;
+margin: 40px auto;
+padding: 20px;
+width: 100%;
+text-align: center;
+}
+.pin-header {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 10px;
+border: 1px solid var(--wero-border);
+padding: 8px 16px;
+border-radius: 30px;
+width: fit-content;
+margin: 0 auto 30px auto;
+font-size: 14px;
+font-weight: 600;
+}
+.pin-header span { color: #FF6600; font-weight: 800; }
+.pin-container h1 {
+font-size: 24px;
+font-weight: 800;
+margin-bottom: 24px;
+color: var(--wero-dark);
+}
+.user-badge-box {
+display: flex;
+align-items: center;
+justify-content: space-between;
+border: 1px solid var(--wero-border);
+padding: 12px 16px;
+border-radius: 30px;
+margin-bottom: 30px;
+}
+.user-info {
+display: flex;
+align-items: center;
+gap: 10px;
+font-weight: 600;
+font-size: 14px;
+}
+.user-avatar {
+background: #F1F5F9;
+width: 32px; height: 32px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.change-btn {
+background: none;
+border: none;
+color: var(--wero-dark);
+font-weight: 600;
+text-decoration: underline;
+cursor: pointer;
+font-size: 14px;
+}
+.pin-input-label {
+text-align: left;
+font-size: 14px;
+font-weight: 600;
+margin-bottom: 10px;
+color: var(--wero-dark);
+}
+.pin-dots-box {
+border: 1px solid var(--wero-border);
+border-radius: 12px;
+padding: 16px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 8px;
+}
+.dots-row {
+display: flex;
+gap: 12px;
+}
+.dot {
+width: 14px; height: 14px;
+border: 2px solid #CBD5E1;
+border-radius: 50%;
+background: transparent;
+transition: 0.2s;
+}
+.dot.filled {
+background: #0B0F19;
+border-color: #0B0F19;
+}
+.eye-icon {
+font-size: 18px;
+color: var(--wero-text-muted);
+cursor: pointer;
+}
+.forgot-pass {
+text-align: right;
+display: block;
+font-size: 13px;
+color: var(--wero-dark);
+text-decoration: underline;
+margin-bottom: 30px;
+font-weight: 600;
+}
+.keypad {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 12px;
+max-width: 360px;
+margin: 0 auto;
+}
+.key-btn {
+background: #FFFFFF;
+border: 1px solid var(--wero-border);
+border-radius: 12px;
+padding: 20px 0;
+font-size: 20px;
+font-weight: 700;
+color: var(--wero-dark);
+cursor: pointer;
+box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+.key-btn:active {
+background: #F1F5F9;
+}
+.pin-footer-links {
+margin-top: 40px;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 15px;
+font-size: 14px;
+}
+.pin-footer-links a {
+color: var(--wero-dark);
+text-decoration: underline;
+font-weight: 600;
+}
+.version-text {
+font-size: 12px;
+color: var(--wero-text-muted);
+}
+
+/* --- STYLE DE LA PAGE DE COMPTE --- */
+.account-top-bar {
+background-color: #0A1931;
+color: white;
+padding: 20px 24px;
+}
+.account-user-name {
+font-size: 15px;
+opacity: 0.9;
+margin-bottom: 5px;
+}
+.account-balance-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.account-balance-container {
+display: flex;
+align-items: baseline;
+gap: 12px;
+}
+.account-balance {
+font-size: 32px;
+font-weight: 800;
+}
+.account-status-gelé {
+background-color: #EF4444;
+color: white;
+font-size: 12px;
+font-weight: 800;
+padding: 4px 10px;
+border-radius: 20px;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+.add-money-btn {
+background: #FF6600;
+color: white;
+border: none;
+padding: 8px 16px;
+border-radius: 30px;
+font-weight: 600;
+font-size: 14px;
+display: flex;
+align-items: center;
+gap: 6px;
+cursor: pointer;
+}
+.account-content {
+padding: 24px;
+max-width: 800px;
+margin: 0 auto;
+width: 100%;
+flex-grow: 1;
+}
+.operations-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 30px;
+}
+.operations-title {
+font-size: 22px;
+font-weight: 800;
+color: var(--wero-dark);
+}
+.statements-link {
+color: var(--wero-dark);
+text-decoration: underline;
+font-weight: 600;
+font-size: 14px;
+}
+.no-operations {
+text-align: center;
+color: var(--wero-text-muted);
+margin-top: 60px;
+font-size: 15px;
+}
+
+/* --- BARRE DE NAVIGATION FIXE EN BAS --- */
+.bottom-nav {
+display: flex;
+justify-content: space-around;
+padding: 12px 0;
+border-top: 1px solid var(--wero-border);
+background: #FFFFFF;
+position: fixed;
+bottom: 0;
+left: 0;
+width: 100%;
+z-index: 10000;
+box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+}
+.nav-item {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 4px;
+font-size: 11px;
+font-weight: 700;
+color: var(--wero-text-muted);
+cursor: pointer;
+text-decoration: none;
+background: none;
+border: none;
+}
+.nav-item.active {
+color: #FF6600;
+}
+
+/* --- INTERFACES MENU & PROFIL --- */
+.app-header-blue {
+background-color: #0A1931;
+color: white;
+padding: 20px 24px;
+font-size: 20px;
+font-weight: 700;
+}
+.menu-container {
+max-width: 600px;
+margin: 20px auto;
+padding: 0 16px;
+width: 100%;
+display: flex;
+flex-direction: column;
+gap: 20px;
+}
+.menu-card {
+background: #FFFFFF;
+border: 1px solid var(--wero-border);
+border-radius: 12px;
+padding: 8px 16px;
+box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+.menu-card-title {
+font-size: 18px;
+font-weight: 800;
+color: var(--wero-dark);
+padding: 12px 0 8px 0;
+}
+.menu-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 14px 0;
+border-bottom: 1px solid var(--wero-border);
+text-decoration: none;
+color: var(--wero-dark);
+cursor: pointer;
+}
+.menu-row:last-child {
+border-bottom: none;
+}
+.menu-row-left {
+display: flex;
+align-items: center;
+gap: 12px;
+font-weight: 600;
+font-size: 15px;
+}
+.menu-icon-box {
+background: #F1F5F9;
+width: 36px; height: 36px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 16px;
+}
+.badge-new {
+background: #FF6600;
+color: white;
+font-size: 11px;
+font-weight: 800;
+padding: 2px 8px;
+border-radius: 4px;
+}
+.toggle-switch {
+position: relative;
+display: inline-block;
+width: 48px;
+height: 26px;
+}
+.toggle-switch input {
+opacity: 0;
+width: 0;
+height: 0;
+}
+.toggle-slider {
+position: absolute;
+cursor: pointer;
+top: 0; left: 0; right: 0; bottom: 0;
+background-color: #CBD5E1;
+transition: .3s;
+border-radius: 26px;
+}
+.toggle-slider:before {
+position: absolute;
+content: "";
+height: 20px;
+width: 20px;
+left: 3px;
+bottom: 3px;
+background-color: white;
+transition: .3s;
+border-radius: 50%;
+}
+input:checked + .toggle-slider {
+background-color: #10B981;
+}
+input:checked + .toggle-slider:before {
+transform: translateX(22px);
+}
+
+/* Style spécifique pour la page carte mise à jour (Images 8 et 10) */
+.card-view-container {
+padding: 20px;
+max-width: 600px;
+margin: 0 auto;
+display: flex;
+flex-direction: column;
+gap: 20px;
+}
+.card-top-action {
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.card-title {
+font-size: 22px;
+font-weight: 800;
+color: var(--wero-dark);
+}
+.gerer-offre-btn {
+border: 1px solid var(--wero-border);
+background: #FFFFFF;
+padding: 8px 16px;
+border-radius: 30px;
+font-weight: 700;
+font-size: 14px;
+cursor: pointer;
+}
+.virtual-card-box {
+background: linear-gradient(135deg, #FF6600 0%, #FF9933 100%);
+border-radius: 16px;
+padding: 20px;
+color: white;
+box-shadow: 0 10px 20px rgba(255,102,0,0.2);
+position: relative;
+height: 190px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+margin-bottom: 10px;
+}
+.card-top-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.card-chip {
+width: 40px;
+height: 30px;
+background: #E5C158;
+border-radius: 6px;
+}
+.card-logo {
+font-weight: 900;
+font-size: 18px;
+letter-spacing: -0.5px;
+}
+.card-actions-row {
+display: flex;
+justify-content: space-around;
+padding: 10px 0;
+border-bottom: 1px solid var(--wero-border);
+margin-bottom: 10px;
+}
+.card-action-item {
+background: none;
+border: none;
+font-weight: 600;
+font-size: 14px;
+color: var(--wero-dark);
+cursor: pointer;
+display: flex;
+align-items: center;
+gap: 6px;
+}
+.btn-black-full {
+background: #111827;
+color: white;
+border: none;
+padding: 14px;
+border-radius: 12px;
+font-weight: 700;
+font-size: 15px;
+width: 100%;
+cursor: pointer;
+text-align: center;
+margin-bottom: 10px;
+}
+.section-subtitle-card {
+font-size: 16px;
+font-weight: 800;
+color: var(--wero-dark);
+margin-top: 10px;
+margin-bottom: 5px;
+}
+
+/* --- PAGE D'ACCUEIL SITE WERO --- */
+header {
+background: #FFFFFF;
+border-bottom: 1px solid var(--wero-border);
+position: sticky;
+top: 0;
+z-index: 100;
+}
+.nav-container {
+max-width: 1200px;
+margin: 0 auto;
+padding: 16px 24px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+.logo-area {
+font-size: 28px;
+font-weight: 800;
+color: var(--wero-dark);
+letter-spacing: -1px;
+}
+.nav-right {
+display: flex;
+align-items: center;
+gap: 15px;
+}
+.lang-btn {
+border: 1px solid var(--wero-border);
+background: transparent;
+padding: 6px 12px;
+font-weight: 700;
+border-radius: 4px;
+cursor: pointer;
+}
+.menu-btn-top {
+background: var(--wero-dark);
+color: white;
+border: none;
+padding: 10px 14px;
+border-radius: 4px;
+font-weight: bold;
+cursor: pointer;
+}
+.hero-section {
+background-color: var(--wero-yellow);
+padding: 50px 24px;
+}
+.hero-container, .content-section, .popcorn-content, .banks-content, .faq-container, .newsletter-container {
+max-width: 800px;
+margin: 0 auto;
+}
+.hero-title, .section-heading {
+font-size: clamp(28px, 4vw, 48px);
+font-weight: 900;
+line-height: 1.1;
+text-transform: uppercase;
+margin-bottom: 24px;
+color: var(--wero-dark);
+}
+.hero-desc, .section-text {
+font-size: 17px;
+color: #334155;
+margin-bottom: 30px;
+line-height: 1.6;
+}
+.pill-btn {
+display: inline-flex;
+align-items: center;
+gap: 10px;
+background: #FFFFFF;
+color: var(--wero-dark);
+padding: 12px 24px;
+border-radius: 30px;
+font-weight: 700;
+text-decoration: none;
+border: 2px solid var(--wero-dark);
+box-shadow: 0 4px 0 var(--wero-dark);
+cursor: pointer;
+}
+.pink-section {
+background: linear-gradient(180deg, var(--wero-yellow) 0%, #FFB6C1 50%, #FF94B8 100%);
+padding: 40px 24px;
+text-align: center;
+}
+.phone-mockup-container {
+max-width: 350px;
+margin: 0 auto;
+border-radius: 24px;
+overflow: hidden;
+}
+.phone-mockup-container img { width: 100%; display: block; }
+.content-section { padding: 60px 24px; }
+.image-placeholder {
+width: 100%;
+border: none;
+background: var(--wero-gray-bg);
+border-radius: 12px;
+padding: 0;
+text-align: center;
+margin: 20px 0;
+overflow: hidden;
+}
+.image-placeholder img {
+max-width: 100%;
+height: auto;
+border-radius: 8px;
+display: block;
+margin: 0 auto;
+}
+.banks-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 15px;
+margin-top: 40px;
+align-items: center;
+justify-items: center;
+}
+.bank-logo-card {
+background: #fff;
+border: 1px solid var(--wero-border);
+padding: 15px;
+border-radius: 8px;
+width: 100%;
+height: 75px;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+.bank-logo-card img {
+max-height: 40px;
+max-width: 100%;
+object-fit: contain;
+}
+.popcorn-box {
+background: var(--wero-yellow);
+border-top: 2px solid var(--wero-dark);
+border-bottom: 2px solid var(--wero-dark);
+padding: 50px 24px;
+}
+.faq-section {
+padding: 60px 24px;
+background: #FFFFFF;
+}
+.faq-link {
+display: inline-block;
+font-size: 16px;
+font-weight: 700;
+color: var(--wero-dark);
+text-decoration: underline;
+margin-bottom: 40px;
+}
+.faq-item {
+border-bottom: 1px solid var(--wero-border);
+padding: 24px 0;
+}
+.faq-question-bar {
+display: flex;
+justify-content: space-between;
+align-items: center;
+cursor: pointer;
+}
+.faq-question {
+font-size: 18px;
+font-weight: 700;
+color: var(--wero-blue);
+}
+.faq-icon {
+width: 36px;
+height: 36px;
+background: var(--wero-yellow);
+border: 2px solid var(--wero-dark);
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: bold;
+box-shadow: 0 2px 0 var(--wero-dark);
+}
+.faq-answer {
+margin-top: 16px;
+font-size: 15px;
+color: #334155;
+line-height: 1.6;
+display: none;
+}
+.faq-item.active .faq-answer {
+display: block;
+}
+.newsletter-section {
+background-color: var(--wero-yellow);
+padding: 60px 24px 80px 24px;
+border-top: 2px solid var(--wero-dark);
+}
+footer {
+background: var(--wero-dark);
+color: #FFFFFF;
+padding: 40px 24px;
+text-align: center;
+font-size: 14px;
+}
+@media(max-width: 600px) {
+.banks-grid {
+grid-template-columns: repeat(2, 1fr);
+}
+}
+</style>
+</head>
+<body>
+
+<!-- POPUPS DE DEMARRAGE -->
+<div id="cookieOverlay">
+<div class="cookie-modal">
+<div class="cookie-header">
+<div class="cookie-logo-area">
+<div class="cookie-badge-e">e</div>
+<div class="cookie-brand">Cookiebot<span>by usercentrics</span></div>
+</div>
+</div>
+<div class="cookie-tabs">
+<div class="cookie-tab active" onclick="switchTab('consent')">Consentement</div>
+<div class="cookie-tab" onclick="switchTab('details')">Détails</div>
+<div class="cookie-tab" onclick="switchTab('about')">À propos</div>
+</div>
+<div class="cookie-body">
+<div id="pane-consent" class="cookie-pane active">
+<p style="font-weight: 700; margin-bottom: 12px;">Ce site web utilise des cookies.</p>
+<p>Les cookies nous permettent de personnaliser le contenu et d'analyser notre trafic.</p>
+</div>
+<div id="pane-details" class="cookie-pane"><p>Gestion des cookies nécessaires.</p></div>
+<div id="pane-about" class="cookie-pane"><p>Informations globales sur les cookies.</p></div>
+</div>
+<div class="cookie-actions">
+<button class="btn-cookie-black" onclick="nextToRegion()">Tout autoriser</button>
+<button class="btn-cookie-white" onclick="nextToRegion()">Refuser</button>
+</div>
+</div>
+</div>
+
+<div id="regionOverlay">
+<div class="region-modal">
+<button class="close-btn" onclick="nextToSecurity()">✕</button>
+<h2>Changer votre pays & langue</h2>
+<p>Souhaitez-vous mettre à jour votre région ?</p>
+<select class="region-select">
+<option value="fr">🇫🇷 Français (France)</option>
+<option value="de">🇩🇪 Deutsch (Deutschland)</option>
+<option value="en" selected>🇬🇧 Others - EN (Global)</option>
+</select>
+<button class="btn-yellow" onclick="nextToSecurity()">Confirmer</button>
+</div>
+</div>
+
+<div id="securityOverlay">
+<div class="security-modal">
+<button class="close-btn" onclick="closeAllModals()">✕</button>
+<div class="security-icon">🔒</div>
+<h2>Restez en sécurité en ligne</h2>
+<p>Vous recevez un SMS inattendu indiquant qu'un paiement a été effectué via Wero ? Ce message n'est <strong>pas authentique</strong>.</p>
+<button class="btn-yellow" onclick="closeAllModals()">Compris</button>
+</div>
+</div>
+
+<!-- PAGE CODE PIN -->
+<div id="pinOverlay">
+<div class="pin-container">
+<div class="pin-header">
+<span>🇳</span> NiCKEL | <strong>Espace Client</strong>
+</div>
+<h1>Saisir votre mot de passe</h1>
+<div class="user-badge-box">
+<div class="user-info">
+<div class="user-avatar">👤</div>
+<span>SÉBASTIEN ÉRIC</span>
+</div>
+<button class="change-btn" onclick="closePinOverlay()">Changer</button>
+</div>
+<div class="pin-input-label">Mot de passe (6 chiffres) *</div>
+<div class="pin-dots-box">
+<div class="dots-row">
+<div class="dot" id="dot-0"></div>
+<div class="dot" id="dot-1"></div>
+<div class="dot" id="dot-2"></div>
+<div class="dot" id="dot-3"></div>
+<div class="dot" id="dot-4"></div>
+<div class="dot" id="dot-5"></div>
+</div>
+<span class="eye-icon">👁️</span>
+</div>
+<a href="#" class="forgot-pass" onclick="alertFrozen()">Mot de passe oublié ?</a>
+
+<div class="keypad">
+<button class="key-btn" onclick="pressKey('6')">6</button>
+<button class="key-btn" onclick="pressKey('1')">1</button>
+<button class="key-btn" onclick="pressKey('0')">0</button>
+<button class="key-btn" onclick="pressKey('4')">4</button>
+<button class="key-btn" onclick="pressKey('5')">5</button>
+<button class="key-btn" onclick="pressKey('3')">3</button>
+<button class="key-btn" onclick="pressKey('9')">9</button>
+<button class="key-btn" onclick="pressKey('7')">7</button>
+<button class="key-btn" onclick="pressKey('scan')">🔲</button>
+<button class="key-btn" onclick="pressKey('8')">8</button>
+<button class="key-btn" onclick="pressKey('2')">2</button>
+<button class="key-btn" onclick="pressKey('back')">⌫</button>
+</div>
+
+<div class="pin-footer-links">
+<a href="#" onclick="alertFrozen()">Aide & Opposition carte</a>
+<span class="version-text">v2026.13.0</span>
+</div>
+</div>
+</div>
+
+<!-- BARRE DE NAVIGATION COMMUNE -->
+<nav class="bottom-nav" id="mainBottomNav" style="display: none;">
+<button class="nav-item" onclick="switchView('account')"><span>💳</span>COMPTE</button>
+<button class="nav-item" onclick="switchView('card')"><span>💳</span>CARTE</button>
+<button class="nav-item" onclick="switchView('transactions')"><span>🔄</span>TRANSACTIONS</button>
+<button class="nav-item" id="navProfileBtn" onclick="switchView('profile')"><span>👤</span>PROFIL</button>
+<button class="nav-item" id="navMenuBtn" onclick="switchView('menu')"><span>⋯</span>MENU</button>
+</nav>
+
+
+<!-- ================= VUE 1 : COMPTE ================= -->
+<div id="view-account" class="app-view">
+<div class="account-top-bar">
+<div class="account-user-name">Sébastien Éric</div>
+<div class="account-balance-row">
+<div class="account-balance-container">
+<div class="account-balance">62 800,00 €</div>
+<div class="account-status-gelé">gelé</div>
+</div>
+<button class="add-money-btn" onclick="alertFrozen()"><span>+</span> Ajouter de l'argent</button>
+</div>
+</div>
+<div class="account-content">
+<div class="operations-header">
+<h2 class="operations-title">Mes opérations</h2>
+<a href="#" class="statements-link" onclick="alertFrozen()">Mes relevés</a>
+</div>
+<div class="no-operations">Il n'y a pas d'opérations à ce jour (Compte gelé)</div>
+</div>
+</div>
+
+
+<!-- ================= VUE 2 : CARTE (Mise à jour images 8 & 10) ================= -->
+<div id="view-card" class="app-view">
+<div class="account-top-bar" style="background-color: #0A1931;">
+<div class="account-user-name">Sébastien Éric</div>
+</div>
+<div class="card-view-container">
+<div class="card-top-action">
+<div class="card-title">Carte</div>
+<button class="gerer-offre-btn" onclick="alertFrozen()">Gérer l'offre</button>
+</div>
+
+<div class="virtual-card-box">
+<div class="card-top-row">
+<span style="font-size: 24px;">📶</span>
+<div class="card-logo">NICKEL</div>
+</div>
+<div class="card-chip"></div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end;">
+<span style="font-size: 14px; letter-spacing: 2px;">•••• •••• •••• ••••</span>
+<span style="font-size: 20px; font-weight: bold;">mc</span>
+</div>
+</div>
+
+<div class="card-actions-row">
+<button class="card-action-item" onclick="alertFrozen()"><span>🚫</span> Faire opposition</button>
+<button class="card-action-item" onclick="alertFrozen()"><span>🎚️</span> Gérer les plafonds</button>
+</div>
+
+<button class="btn-black-full" onclick="alertFrozen()">Ajouter à l'app Cartes</button>
+<button class="btn-black-full" onclick="alertFrozen()">Ajouter à Click to Pay</button>
+
+<div class="section-subtitle-card">SÉCURITÉ</div>
+
+<div class="menu-card" style="padding: 0 16px;">
+<div class="menu-row">
+<div class="menu-row-left"><div class="menu-icon-box">🔒</div>Bloquer temporairement ma carte</div>
+<label class="toggle-switch"><input type="change" onclick="alertFrozen()"><span class="toggle-slider"></span></label>
+</div>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">📱</div>Moyens de paiement numériques<br><span style="font-size:12px; color:var(--wero-text-muted); font-weight:normal;">(Apple Pay, Click to Pay)</span></div><span>›</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">🔢</div>Le code PIN<br><span style="font-size:12px; color:var(--wero-text-muted); font-weight:normal;">Afficher le code de ma carte</span></div><span>›</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">🛑</div>Faire opposition<br><span style="font-size:12px; color:var(--wero-text-muted); font-weight:normal;">Bloquer définitivement la carte</span></div><span>›</span>
+</a>
+</div>
+</div>
+</div>
+
+
+<!-- ================= VUE 3 : TRANSACTIONS (Mise à jour image 9) ================= -->
+<div id="view-transactions" class="app-view">
+<div class="app-header-blue">Transactions</div>
+<div class="menu-container">
+<div class="menu-card" style="padding: 16px;">
+<div style="font-size: 14px; color: var(--wero-text-muted); margin-bottom: 5px;">Solde actuel :</div>
+<div style="display: flex; justify-content: space-between; align-items: center;">
+<div style="font-size: 24px; font-weight: 800;">62 800,00 € <span style="font-size:12px; background:#EF4444; color:white; padding:2px 8px; border-radius:10px;">gelé</span></div>
+<button class="add-money-btn" onclick="alertFrozen()"><span>+</span> Ajouter de l'argent</button>
+</div>
+</div>
+
+<div class="menu-card-title">Virements</div>
+<div class="menu-card">
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">➕</div>Nouveau virement</div><span>›</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">👥</div>Gérer les bénéficiaires</div><span>›</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">🔄</div>Gérer les virements</div><span>›</span>
+</a>
+</div>
+
+<div class="menu-card-title">Wero</div>
+<div class="menu-card">
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">⚡</div>Utiliser Wero</div><span>›</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">⚙️</div>Paramètres Wero</div><span>›</span>
+</a>
+</div>
+
+<div class="menu-card-title">Chèques</div>
+<div class="menu-card">
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">➕</div>Nouvelle remise</div><span>›</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">📄</div>Suivre les remises</div><span>›</span>
+</a>
+</div>
+</div>
+</div>
+
+
+<!-- ================= VUE 4 : MENU ================= -->
+<div id="view-menu" class="app-view">
+<div class="app-header-blue">Menu</div>
+<div class="menu-container">
+<div class="menu-card-title">Compte pro</div>
+<div class="menu-card">
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">💼</div>Compte Nickel pro</div>
+<div style="display: flex; align-items: center; gap: 8px;"><span class="badge-new">NEW</span> <span>›</span></div>
+</a>
+</div>
+
+<div class="menu-card-title">Services</div>
+<div class="menu-card">
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">💰</div>Livret d'épargne</div><span>›</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">🏠</div>Assurance habitation</div><span>›</span>
+</a>
+</div>
+
+<div class="menu-card-title">Nickel assistance</div>
+<div class="menu-card">
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">📍</div>Trouver un point Nickel</div><span>↗</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">❓</div>Centre d'aide</div><span>↗</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">⚠️</div>Lutte anti-fraude</div><span>↗</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">🎧</div>Nous contacter</div><span>›</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">📄</div>CGU et mentions légales</div><span>›</span>
+</a>
+</div>
+</div>
+</div>
+
+
+<!-- ================= VUE 5 : PROFIL ================= -->
+<div id="view-profile" class="app-view">
+<div class="app-header-blue">Profil</div>
+<div class="menu-container">
+<div class="menu-card-title">Informations personnelles</div>
+<div class="menu-card">
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">👤</div>Voir mes informations personnelles</div><span>›</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">🔑</div>Modifier mon mot de passe</div><span>›</span>
+</a>
+</div>
+
+<div class="menu-card-title">Documents</div>
+<div class="menu-card">
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">📄</div>Mon RIB</div><span>›</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">📊</div>Mes relevés de compte</div><span>›</span>
+</a>
+</div>
+
+<div class="menu-card-title">Paramètres</div>
+<div class="menu-card">
+<div class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">👁️</div>Biométrie</div>
+<label class="toggle-switch"><input type="checkbox" checked onclick="event.stopPropagation(); alertFrozen();"><span class="toggle-slider"></span></label>
+</div>
+<div class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">🌐</div>Langue</div>
+<span style="color: var(--wero-text-muted); font-size: 14px;">Français ›</span>
+</div>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">🔔</div>Gérer mes alertes</div><span>›</span>
+</a>
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">⏏️</div>Déconnexion</div><span>›</span>
+</a>
+</div>
+
+<div class="menu-card-title">Gestion du compte</div>
+<div class="menu-card">
+<a href="#" class="menu-row" onclick="alertFrozen()">
+<div class="menu-row-left"><div class="menu-icon-box">🗑️</div>Clôturer mon compte</div><span>↗</span>
+</a>
+</div>
+</div>
+</div>
+
+
+<!-- ================= VUE D'ACCUEIL PUBLIQUE WERO ================= -->
+<div id="view-landing" class="app-view active" style="padding-bottom: 0;">
+<header>
+<div class="nav-container">
+<div class="logo-area">wero</div>
+<div class="nav-right">
+<button class="lang-btn">FR</button>
+<button class="menu-btn-top">☰</button>
+</div>
+</div>
+</header>
+
+<section class="hero-section">
+<div class="hero-container">
+<h1 class="hero-title">Envoyez et recevez de l'argent en temps réel. Oui, c'est possible !</h1>
+<p class="hero-desc">Pas d'IBAN, juste un numéro de téléphone ou un QR-code. Recevez de l'argent sur votre compte bancaire instantanément avec Wero.</p>
+<a href="#" class="pill-btn" onclick="openPinOverlay(event)">J'active Wero ➔</a>
+</div>
+</section>
+
+<section class="pink-section">
+<div class="phone-mockup-container">
+<div class="image-placeholder"><img src="image/mains.jpeg" alt="Illustration téléphone Wero"></div>
+</div>
+</section>
+
+<section class="content-section">
+<h2 class="section-heading">Ce n'est que le début.</h2>
+<p class="section-text">Dites adieu aux paiements compliqués avec Wero. Envoyer de l'argent à vos proches, c'est juste le début.</p>
+<a href="#" class="pill-btn">Wero dans votre pays ➔</a>
+</section>
+
+<section class="content-section">
+<h2 class="section-heading">It's a new day</h2>
+<div class="image-placeholder" style="background: var(--wero-yellow);"><img src="image/cadeau.jpeg" alt="It's a new day"></div>
+</section>
+
+<section class="content-section">
+<h2 class="section-heading">Pas de barrière, pas de frontière.</h2>
+<p class="section-text">Wero est conçu pour vous faciliter la vie à travers toute l'Europe.</p>
+<div class="image-placeholder"><img src="image/ensemble.jpeg" alt="Illustration Europe"></div>
+</section>
+
+<section class="content-section">
+<h2 class="section-heading">Payez en deux temps, trois mouvements.</h2>
+<p class="section-text">Le moyen le plus facile pour payer votre part ou vous faire rembourser en moins de 10 secondes !</p>
+</section>
+
+<section class="popcorn-box">
+<div class="popcorn-content">
+<h2 class="section-heading">C'est vous qui payez le pop-corn à tous vos potes ?</h2>
+<p class="section-text">Faites-vous rembourser directement avec Wero grâce au numéro de téléphone.</p>
+<div class="image-placeholder" style="background: transparent; border: none;"><img src="image/popcorne.jpeg" alt="Popcorn"></div>
+</div>
+</section>
+
+<section class="content-section">
+<div class="banks-content">
+<h2 class="section-heading">Votre banque nous aime déjà.</h2>
+<p class="section-text">Vous voyez votre banque ? Bonne nouvelle : vous pouvez commencer à utiliser Wero.</p>
+<a href="#" class="pill-btn">Commencez ➔</a>
+<div class="banks-grid">
+<div class="bank-logo-card"><img src="image/banquebcp.jpeg" alt="Banque BCP"></div>
+<div class="bank-logo-card"><img src="image/banquedesavoie.jpeg" alt="Banque de Savoie"></div>
+<div class="bank-logo-card"><img src="image/banque palatine.jpeg" alt="Banque Palatine"></div>
+<div class="bank-logo-card"><img src="image/populaire.jpeg" alt="Banque Populaire"></div>
+<div class="bank-logo-card"><img src="image/bb banque.jpeg" alt="BB Bank"></div>
+<div class="bank-logo-card"><img src="image/belfus.jpeg" alt="Belfius"></div>
+<div class="bank-logo-card"><img src="image/beobank.jpeg" alt="Beobank"></div>
+<div class="bank-logo-card"><img src="image/parisbas bnp.jpeg" alt="BNP Paribas"></div>
+<div class="bank-logo-card"><img src="image/bnp paris fortis.jpeg" alt="BNP Paribas Fortis"></div>
+<div class="bank-logo-card"><img src="image/bunq.jpeg" alt="bunq"></div>
+<div class="bank-logo-card"><img src="image/caisse epargne.jpeg" alt="Caisse d'Epargne"></div>
+<div class="bank-logo-card"><img src="image/creditagricole.jpeg" alt="Crédit Agricole"></div>
+<div class="bank-logo-card"><img src="image/cic.jpeg" alt="CIC"></div>
+<div class="bank-logo-card"><img src="image/credit coooperation.jpeg" alt="Crédit Coopératif"></div>
+<div class="bank-logo-card"><img src="image/muteul credit.jpeg" alt="Crédit Mutuel"></div>
+<div class="bank-logo-card"><img src="image/cbc.jpeg" alt="CBC"></div>
+<div class="bank-logo-card"><img src="image/sud ouest.jpeg" alt="Crédit Mutuel Sud-Ouest"></div>
+<div class="bank-logo-card"><img src="image/fintro.jpeg" alt="Fintro"></div>
+<div class="bank-logo-card"><img src="image/fortuneo.jpeg" alt="Fortuneo"></div>
+<div class="bank-logo-card"><img src="image/ing.jpeg" alt="ING"></div>
+</div>
+</div>
+</section>
+
+<section class="faq-section">
+<div class="faq-container">
+<h2 class="section-heading">Les réponses à vos questions.</h2>
+<a href="#" class="faq-link">Accéder à toute l'aide. ↗️</a>
+<div class="faq-item active">
+<div class="faq-question-bar" onclick="toggleFaq(this)">
+<span class="faq-question">Comment débuter avec Wero ?</span>
+<div class="faq-icon">↑</div>
+</div>
+<div class="faq-answer">C'est facile. Si votre banque propose Wero, le service est déjà disponible dans votre appli bancaire.</div>
+</div>
+</div>
+</section>
+
+<section class="newsletter-section">
+<div class="newsletter-container"><h2 class="section-heading" style="text-align: center;">En direct avec notre actu.</h2></div>
+</section>
+
+<footer><p>©️ 2026 Wero / EPI - Tous droits réservés.</p></footer>
+</div>
+
+
+<!-- SCRIPTS DE GESTION -->
+<script>
+let enteredPin = "";
+const correctPin = "123456";
+
+function openPinOverlay(e) {
+e.preventDefault();
+document.getElementById('pinOverlay').style.display = 'flex';
+enteredPin = "";
+updateDots();
+}
+
+function closePinOverlay() {
+document.getElementById('pinOverlay').style.display = 'none';
+}
+
+function pressKey(val) {
+if(val === 'back') {
+enteredPin = enteredPin.slice(0, -1);
+} else if(val >= '0' && val <= '9') {
+if(enteredPin.length < 6) enteredPin += val;
+}
+updateDots();
+
+if(enteredPin.length === 6) {
+setTimeout(() => {
+if(enteredPin === correctPin) {
+document.getElementById('pinOverlay').style.display = 'none';
+document.getElementById('mainBottomNav').style.display = 'flex';
+switchView('account');
+} else {
+alert("Code incorrect ! (Le code attendu est 123456)");
+enteredPin = "";
+updateDots();
+}
+}, 300);
+}
+}
+
+function updateDots() {
+for(let i = 0; i < 6; i++) {
+const dot = document.getElementById('dot-' + i);
+if(i < enteredPin.length) dot.classList.add('filled');
+else dot.classList.remove('filled');
+}
+}
+
+function switchView(viewName) {
+document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+document.getElementById('view-' + viewName).classList.add('active');
+
+document.querySelectorAll('.bottom-nav .nav-item').forEach(btn => btn.classList.remove('active'));
+if(viewName === 'account') document.querySelectorAll('.bottom-nav .nav-item')[0].classList.add('active');
+if(viewName === 'card') document.querySelectorAll('.bottom-nav .nav-item')[1].classList.add('active');
+if(viewName === 'transactions') document.querySelectorAll('.bottom-nav .nav-item')[2].classList.add('active');
+if(viewName === 'profile') document.getElementById('navProfileBtn').classList.add('active');
+if(viewName === 'menu') document.getElementById('navMenuBtn').classList.add('active');
+
+window.scrollTo(0, 0);
+}
+
+function alertFrozen() {
+alert("Action impossible : votre compte est gelé.");
+}
+
+function switchTab(tabName) {
+document.querySelectorAll('.cookie-tab').forEach(t => t.classList.remove('active'));
+document.querySelectorAll('.cookie-pane').forEach(p => p.classList.remove('active'));
+if(tabName === 'consent') {
+document.querySelectorAll('.cookie-tab')[0].classList.add('active');
+document.getElementById('pane-consent').classList.add('active');
+} else if(tabName === 'details') {
+document.querySelectorAll('.cookie-tab')[1].classList.add('active');
+document.getElementById('pane-details').classList.add('active');
+} else if(tabName === 'about') {
+document.querySelectorAll('.cookie-tab')[2].classList.add('active');
+document.getElementById('pane-about').classList.add('active');
+}
+}
+function nextToRegion() {
+document.getElementById('cookieOverlay').style.display = 'none';
+document.getElementById('regionOverlay').style.display = 'flex';
+}
+function nextToSecurity() {
+document.getElementById('regionOverlay').style.display = 'none';
+document.getElementById('securityOverlay').style.display = 'flex';
+}
+function closeAllModals() {
+document.getElementById('securityOverlay').style.display = 'none';
+}
+function toggleFaq(element) {
+const item = element.parentElement;
+const icon = element.querySelector('.faq-icon');
+const isActive = item.classList.contains('active');
+document.querySelectorAll('.faq-item').forEach(i => {
+i.classList.remove('active');
+i.querySelector('.faq-icon').textContent = '↓';
+});
+if (!isActive) {
+item.classList.add('active');
+icon.textContent = '↑';
+} else {
+item.classList.remove('active');
+icon.textContent = '↓';
+}
+}
+</script>
+</body>
+</html>
